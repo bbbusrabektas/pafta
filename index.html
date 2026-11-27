@@ -22,7 +22,7 @@
    PICTURE: uygulamanın kendisi — saatleri büyük asılı günlük plan, antet şeridi, kalemle çizilen kâğıt.
    COLOUR and TYPE: Büşra Bektaş portfolyosuyla aynı kimlik — beyaz kâğıt, #141414 mürekkep, #9a3a2c kiremit vurgu; Manrope + IBM Plex Mono.
    LAYOUT: iPad yatayda sol menü + iki kolon; dikey ve dar ekranda alt sekme çubuğu, tek kolon. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--panel:light-dark(#f4f4f4,#1e1e1e);--ink:light-dark(#141414,#f4f4f4);--mute:light-dark(#555,#a8a8a8);--line:light-dark(#e3e3e3,#333);--acc:light-dark(#9a3a2c,#d06a55);--blue:light-dark(#3c5a78,#93b2d2);--orange:light-dark(#a8741f,#d9a85a);--sans:'Manrope',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--panel:light-dark(#f4f4f4,#1e1e1e);--ink:light-dark(#141414,#f4f4f4);--mute:light-dark(#555,#a8a8a8);--line:light-dark(#e3e3e3,#333);--acc:light-dark(#9a3a2c,#d06a55);--blue:light-dark(#3c5a78,#93b2d2);--orange:light-dark(#a8741f,#d9a85a);--soz:light-dark(#1f6f6a,#6fc7bf);--sans:'Manrope',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -171,6 +171,13 @@ textarea.in{resize:vertical;line-height:1.5}
 .wadd{margin-top:auto;min-height:36px;border:1px dashed var(--line);border-radius:2px;background:none;color:var(--mute);cursor:pointer;font-size:18px}
 @media(max-width:1100px){.week{grid-template-columns:minmax(0,1fr)}.wday{min-height:0;display:grid;grid-template-columns:92px minmax(0,1fr)}.wh{border-bottom:0;border-right:1px solid var(--line)}.wadd{margin-top:0;align-self:flex-start;width:44px}}
 @media(max-width:600px){.seg button{min-width:60px}.strip button{min-height:60px}.strip b{font-size:18px}}
+.star{color:var(--acc);font-style:normal}
+.chip{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:400;padding:0 7px;border:1px solid currentColor;border-radius:2px;margin-left:8px;white-space:nowrap;vertical-align:2px}
+.chip.ok{color:light-dark(#1d7a46,#5fd08f)}.chip.late{color:var(--acc)}.chip.wait{color:var(--mute)}
+.dn{display:flex;align-items:center;gap:2px}.dn .star{font-size:12px}
+.chkrow{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);min-height:44px;cursor:pointer}.chkrow input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.sozf{display:grid;gap:6px;border-left:3px solid var(--soz);padding-left:12px}.sozf[hidden]{display:none}
+.dl .lnk{font-family:var(--mono);font-size:13px;margin-top:4px;padding:0;display:block;color:var(--soz)}
 @media(max-width:1000px){.calwrap,.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
  .app{grid-template-columns:minmax(0,1fr)}
@@ -226,7 +233,7 @@ const fmtShort=s=>s?parse(s).toLocaleDateString('tr-TR',{day:'numeric',month:'sh
 const byTime=(a,b)=>(a.start||'99').localeCompare(b.start||'99');
 const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const w=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-w);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
 const PHASES=['Konsept','Avan','Uygulama','Ruhsat','Şantiye'];
-const TYPES={toplanti:{l:'Toplantı',c:'var(--ink)'},ders:{l:'Ders',c:'var(--blue)'},santiye:{l:'Şantiye',c:'var(--orange)'},teslim:{l:'Teslim',c:'var(--acc)'},diger:{l:'Diğer',c:'var(--mute)'}};
+const TYPES={toplanti:{l:'Toplantı',c:'var(--ink)'},ders:{l:'Ders',c:'var(--blue)'},santiye:{l:'Şantiye',c:'var(--orange)'},teslim:{l:'Teslim',c:'var(--acc)'},soz:{l:'Söz verilen tarih',c:'var(--soz)'},diger:{l:'Diğer',c:'var(--mute)'}};
 const VIEWS={gun:1,hafta:1,ay:1,projeler:1,eskiz:1,saha:1};
 const I={
  check:'<svg class="i" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -265,6 +272,7 @@ function seed(){
   {id:uid(),title:'Ders',date:d(0),start:'19:00',end:'20:00',type:'ders',projectId:'',note:''},
   {id:uid(),title:'Malzeme tedarikçisi görüşmesi',date:d(1),start:'11:00',end:'12:00',type:'toplanti',projectId:p2,note:''},
   {id:uid(),title:'Saha ölçümü',date:d(3),start:'09:30',end:'11:00',type:'santiye',projectId:p2,note:''},
+  {id:uid(),title:'Çatı penceresi montajı',date:d(4),start:'',end:'',type:'soz',projectId:p3,note:'Usta montaj için bu tarihi verdi',imp:'',who:'Doğramacı Ali Usta',kept:''},
   {id:uid(),title:'Avan proje teslimi',date:d(18),start:'17:00',end:'',type:'teslim',projectId:p1,note:''}],
  sketches:[],daynotes:{[d(0)]:'Sunumdan sonra müşterinin saçak derinliği yorumlarını not al.'},
  notes:[{id:uid(),title:'Çatı katı – yalıtım kontrolü',date:d(-2),projectId:p3,location:'Bornova, çatı katı',weather:'Açık, 14°C',text:'Mertek araları ölçüldü. Taş yünü 10 cm uygulanmış, projede 12 cm. Ustaya bildirildi.',measures:[{k:'Mertek aralığı',v:'60 cm'},{k:'Çatı penceresi boşluğu',v:'78 × 118 cm'}],materials:[{k:'Taş yünü 12 cm',v:'42 m²'},{k:'Buhar dengeleyici',v:'50 m²'}],photos:[]}]};
@@ -278,7 +286,8 @@ const empty=m=>`<div class="empty">${esc(m)}</div>`;
 const projOptions=(id,none=true)=>(none?`<option value="">Proje yok</option>`:'')+S.projects.map(p=>`<option value="${esc(p.id)}"${p.id===id?' selected':''}>${esc(p.name)}</option>`).join('');
 function dueLabel(due){if(!due)return '';const n=diff(TODAY(),due);return n===0?'Bugün':n===1?'Yarın':n<0?`${-n} gün gecikti`:fmtShort(due)}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1900)}
-const formVals=r=>Object.fromEntries([...r.querySelectorAll('[name]')].map(i=>[i.name,i.value]));
+const formVals=r=>Object.fromEntries([...r.querySelectorAll('[name]')].map(i=>[i.name,i.type==='checkbox'?(i.checked?'1':''):i.value]));
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('.md select[name=type]')){const f=e.target.closest('.md').querySelector('.sozf');if(f)f.hidden=e.target.value!=='soz'}});
 
 function modal(html,h={},cls=''){
  const ov=document.createElement('div');ov.className='ov';
@@ -293,14 +302,16 @@ function modal(html,h={},cls=''){
 function confirmBox(msg,ok,cb){modal(`<h3>${esc(msg)}</h3><div class="acts"><button class="btn" data-m="close">Vazgeç</button><button class="btn pri danger" data-m="ok">${esc(ok)}</button></div>`,{ok(){cb()}})}
 
 /* ---------- formlar ---------- */
-function eventModal(ev,defDate){
- const e=ev||{title:'',date:defDate||TODAY(),start:'09:00',end:'10:00',type:'toplanti',projectId:'',note:''};
+function eventModal(ev,defDate,defType){
+ const e=ev||{title:'',date:defDate||TODAY(),start:defType==='soz'?'':'09:00',end:defType==='soz'?'':'10:00',type:defType||'toplanti',projectId:'',note:'',imp:'',who:'',kept:''};
  modal(`<h3>${ev?'Etkinliği düzenle':'Yeni etkinlik'}</h3>
  <label class="f">Başlık<input class="in" name="title" value="${esc(e.title)}" placeholder="Örn. müşteri toplantısı"></label>
  <div class="row2"><label class="f">Tarih<input class="in" type="date" name="date" value="${esc(e.date)}"></label>
  <label class="f">Tür<select class="in" name="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${k===e.type?' selected':''}>${v.l}</option>`).join('')}</select></label></div>
  <div class="row2"><label class="f">Başlangıç<input class="in" type="time" name="start" value="${esc(e.start)}"></label><label class="f">Bitiş<input class="in" type="time" name="end" value="${esc(e.end)}"></label></div>
  <label class="f">Proje<select class="in" name="projectId">${projOptions(e.projectId)}</select></label>
+ <div class="sozf"${e.type==='soz'?'':' hidden'}><label class="f">Kim söz verdi? (usta, firma, tedarikçi)<input class="in" name="who" value="${esc(e.who||'')}" placeholder="Örn. Doğramacı Ali Usta"></label><label class="chkrow"><input type="checkbox" name="kept"${e.kept?' checked':''}> Söz tutuldu, iş yapıldı</label></div>
+ <label class="chkrow"><input type="checkbox" name="imp"${e.imp?' checked':''}> <span class="star">★</span> Önemli gün olarak işaretle</label>
  <label class="f">Not<textarea class="in" name="note" rows="3">${esc(e.note)}</textarea></label>
  <div class="acts">${ev?'<button class="btn danger" data-m="del">Sil</button><span style="flex:1"></span>':''}<button class="btn" data-m="close">Vazgeç</button><button class="btn pri" data-m="ok">Kaydet</button></div>`,{
  ok(md){const v=formVals(md);if(!v.title.trim()){md.querySelector('[name=title]').focus();return false}if(!v.date)v.date=TODAY();if(ev)Object.assign(ev,v);else S.events.push({id:uid(),...v});commit()},
@@ -345,11 +356,16 @@ function lightbox(src){modal(`<img src="${esc(src)}" alt="Saha fotoğrafı"><div
 
 /* ---------- görünümler ---------- */
 let view='gun',sub=null,cur=TODAY(),lastT=TODAY();
+const isImp=e=>!!(e.imp||e.type==='soz');
+function sozChip(e){if(e.type!=='soz')return '';if(e.kept)return '<span class="chip ok">Tutuldu</span>';return e.date<TODAY()?'<span class="chip late">Gecikti</span>':'<span class="chip wait">Bekleniyor</span>'}
+function promRow(e){const n=diff(TODAY(),e.date),lbl=n===0?'Bugün':n>0?`${n}<small>gün</small>`:`${-n}<small>gün geçti</small>`;
+ return `<div class="dl" data-act="editEv" data-id="${esc(e.id)}" tabindex="0"><em class="${n<=3&&!e.kept?'late':''}">${lbl}</em><div><b><i class="star">★</i> ${esc(e.title)}${sozChip(e)}</b><span>${e.who?esc(e.who)+' · ':''}${fmtShort(e.date)}${e.projectId&&P(e.projectId)?' · '+esc(pname(e.projectId)):''}</span>${e.type==='soz'&&!e.kept?`<button class="lnk" data-act="kept" data-id="${esc(e.id)}">Tutuldu olarak işaretle</button>`:''}</div></div>`}
+function promList(from){const t=TODAY(),lim=ymd(addDays(parse(from),30));return S.events.filter(e=>isImp(e)&&((e.date>=from&&e.date<=lim)||(e.type==='soz'&&!e.kept&&e.date<t))).sort((a,b)=>a.date.localeCompare(b.date))}
 function evRow(e){
  const now=new Date(),t=TODAY(),hm=`${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
  const past=e.date<t||(e.date===t&&(e.end||e.start||'99')<hm);const ty=TYPES[e.type]||TYPES.diger;
  return `<div class="ev${past?' past':''}" data-act="editEv" data-id="${esc(e.id)}" tabindex="0"><div class="t">${esc(e.start||'—')}<small>${e.end?esc(e.end):'&nbsp;'}</small></div>
- <div class="b" style="--c:${ty.c}"><b>${esc(e.title)}</b><span>${ty.l}${e.projectId&&P(e.projectId)?' · '+esc(pname(e.projectId)):''}${e.note?' · '+esc(e.note):''}</span></div></div>`;
+ <div class="b" style="--c:${ty.c}"><b>${isImp(e)?'<i class="star">★</i> ':''}${esc(e.title)}${sozChip(e)}</b><span>${e.type==='soz'&&e.who?'Söz: '+esc(e.who)+' · ':''}${ty.l}${e.projectId&&P(e.projectId)?' · '+esc(pname(e.projectId)):''}${e.note?' · '+esc(e.note):''}</span></div></div>`;
 }
 function taskMini({p,t}){const late=t.due&&t.due<TODAY();
  return `<div class="task"><button class="chk${t.done?' on':''}" data-act="tgl" data-p="${esc(p.id)}" data-t="${esc(t.id)}" aria-label="Tamamlandı olarak işaretle">${t.done?I.check:''}</button><div class="tx">${esc(t.text)}<span>${esc(p.name)}</span></div><div class="dd${late?' late':''}">${dueLabel(t.due)}</div></div>`}
@@ -370,9 +386,9 @@ function vDay(){
  const evs=S.events.filter(e=>e.date===cur).sort(byTime),dueP=S.projects.filter(p=>p.deadline===cur);
  const tasks=isT?allTasks().filter(x=>!x.t.done&&x.t.due&&diff(t,x.t.due)<=3).sort((a,b)=>a.t.due.localeCompare(b.t.due)):allTasks().filter(x=>x.t.due===cur);
  const dls=S.projects.filter(p=>p.deadline&&p.deadline>=cur).sort((a,b)=>a.deadline.localeCompare(b.deadline));
- const near=dls[0]?diff(cur,dls[0].deadline):null,ws=weekStart(d);
+ const near=dls[0]?diff(cur,dls[0].deadline):null,ws=weekStart(d),proms=promList(cur);
  const strip=[0,1,2,3,4,5,6].map(i=>{const x=addDays(ws,i),k=ymd(x),it=dayItems(k),n=it.evs.length+it.dl.length;
-  return `<button class="${k===cur?'on ':''}${k===t?'td':''}" data-act="pick" data-d="${k}"><small>${x.toLocaleDateString('tr-TR',{weekday:'short'})}</small><b>${x.getDate()}</b><i>${n?'•'.repeat(Math.min(n,3)):'&nbsp;'}</i></button>`}).join('');
+  return `<button class="${k===cur?'on ':''}${k===t?'td':''}" data-act="pick" data-d="${k}"><small>${x.toLocaleDateString('tr-TR',{weekday:'short'})}</small><b>${x.getDate()}</b><i>${it.evs.some(isImp)?'★':''}${n?'•'.repeat(Math.min(n,3)):(it.evs.some(isImp)?'':'&nbsp;')}</i></button>`}).join('');
  return planHead(d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}),`${relLabel(cur)} · ${d.toLocaleDateString('tr-TR',{weekday:'long'})}`)+
  `<div class="strip">${strip}</div>
  <div class="antet"><div><small>Hafta</small><b>${isoWeek(d)}</b></div><div><small>Etkinlik</small><b>${evs.length}</b></div><div><small>${isT?'Yakın görev':'Görev'}</small><b>${tasks.filter(x=>!x.t.done).length}</b></div><div><small>En yakın teslim</small><b class="${near!==null&&near<=7?'red':''}">${near===null?'—':near===0?'Bugün':near+' gün'}</b></div></div>
@@ -382,7 +398,8 @@ function vDay(){
  ${evs.length?evs.map(evRow).join(''):(dueP.length?'':empty('Bu gün için etkinlik yok.'))}
  <button class="btn mt8" data-act="newEvent" data-d="${cur}">+ Bu güne etkinlik</button>
  <h2 class="mt">Günün notu</h2><textarea class="in" rows="5" data-inp="daynote" placeholder="Bu güne ait notlar, fikirler, hatırlatmalar…">${esc(S.daynotes[cur]||'')}</textarea></section>
- <section><h2>${isT?'Yapılacaklar <small>önümüzdeki 3 gün</small>':'Bu günün görevleri'}</h2>${tasks.length?tasks.map(taskMini).join(''):empty(isT?'Yakın tarihli görev yok.':'Bu güne tarihli görev yok.')}
+ <section><h2>Sözler ve önemli günler <button class="lnk" data-act="newEvent" data-d="${cur}" data-t="soz">+ ekle</button></h2>${proms.length?proms.map(promRow).join(''):empty('Önümüzdeki 30 günde önemli gün ya da verilmiş söz yok.')}
+ <h2 class="mt">${isT?'Yapılacaklar <small>önümüzdeki 3 gün</small>':'Bu günün görevleri'}</h2>${tasks.length?tasks.map(taskMini).join(''):empty(isT?'Yakın tarihli görev yok.':'Bu güne tarihli görev yok.')}
  <h2 class="mt">Yaklaşan teslimler</h2>${dls.slice(0,4).map(dlRow).join('')||empty('Teslim tarihi girilmiş proje yok.')}</section></div>`;
 }
 function vWeek(){
@@ -391,7 +408,7 @@ function vWeek(){
  const cols=[0,1,2,3,4,5,6].map(i=>{const x=addDays(ws,i),k=ymd(x),it=dayItems(k);it.evs.sort(byTime);
   return `<div class="wday${k===t?' td':''}${k===cur?' sel':''}"><button class="wh" data-act="openDay" data-d="${k}"><small>${x.toLocaleDateString('tr-TR',{weekday:'long'})}</small><b>${x.getDate()}</b></button><div class="wb">
   ${it.dl.map(p=>`<div class="wev" style="--c:var(--acc)" data-act="openP" data-id="${esc(p.id)}"><b>Teslim</b>${esc(p.name)}</div>`).join('')}
-  ${it.evs.map(e=>`<div class="wev" style="--c:${(TYPES[e.type]||TYPES.diger).c}" data-act="editEv" data-id="${esc(e.id)}"><b>${esc(e.start||'')}</b>${esc(e.title)}</div>`).join('')}
+  ${it.evs.map(e=>`<div class="wev" style="--c:${(TYPES[e.type]||TYPES.diger).c}" data-act="editEv" data-id="${esc(e.id)}"><b>${esc(e.start||'')}${isImp(e)?' ★':''}</b>${esc(e.title)}${e.type==='soz'&&e.who?' · '+esc(e.who):''}</div>`).join('')}
   ${it.tk.map(({p,t:tk})=>`<div class="wtk"><button class="chk sm" data-act="tgl" data-p="${esc(p.id)}" data-t="${esc(tk.id)}" aria-label="Tamamla"></button><span>${esc(tk.text)}</span></div>`).join('')}
   ${S.daynotes[k]?`<div class="wnote" data-act="openDay" data-d="${k}">${esc(S.daynotes[k])}</div>`:''}
   <button class="wadd" data-act="newEvent" data-d="${k}" aria-label="Etkinlik ekle">+</button></div></div>`}).join('');
@@ -400,8 +417,8 @@ function vWeek(){
 function vMonth(){
  const c=parse(cur),m=new Date(c.getFullYear(),c.getMonth(),1),start=weekStart(m),t=TODAY();
  const cells=[];for(let i=0;i<42;i++){const d=addDays(start,i),k=ymd(d),it=dayItems(k);it.evs.sort(byTime);
-  const items=[...it.dl.map(p=>({c:'var(--acc)',l:'Teslim: '+p.name})),...it.evs.map(e=>({c:(TYPES[e.type]||TYPES.diger).c,l:(e.start?e.start+' ':'')+e.title}))];
-  cells.push(`<div class="${d.getMonth()!==m.getMonth()?'out ':''}${k===t?'td ':''}${k===cur?'sel':''}" data-act="pick" data-d="${k}"><span class="n">${d.getDate()}</span><div class="pills">${items.slice(0,3).map(x=>`<span class="pill" style="--c:${x.c}">${esc(x.l)}</span>`).join('')}</div>${items.length>3?`<span class="more">+${items.length-3} daha</span>`:''}</div>`);}
+  const items=[...it.dl.map(p=>({c:'var(--acc)',l:'Teslim: '+p.name})),...it.evs.map(e=>({c:(TYPES[e.type]||TYPES.diger).c,l:(isImp(e)?'★ ':'')+(e.start?e.start+' ':'')+e.title}))];
+  cells.push(`<div class="${d.getMonth()!==m.getMonth()?'out ':''}${k===t?'td ':''}${k===cur?'sel':''}" data-act="pick" data-d="${k}"><span class="dn"><span class="n">${d.getDate()}</span>${it.evs.some(isImp)?'<i class="star">★</i>':''}</span><div class="pills">${items.slice(0,3).map(x=>`<span class="pill" style="--c:${x.c}">${esc(x.l)}</span>`).join('')}</div>${items.length>3?`<span class="more">+${items.length-3} daha</span>`:''}</div>`);}
  const de=S.events.filter(e=>e.date===cur).sort(byTime),dd=S.projects.filter(p=>p.deadline===cur),dt=allTasks().filter(x=>x.t.due===cur);
  return planHead(m.toLocaleDateString('tr-TR',{month:'long',year:'numeric'}),`${m.getFullYear()}`)+
  `<div class="calwrap"><section><div class="cal">${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells.join('')}</div><p class="hint">Bir güne dokun, sağda özeti görünsün; aynı güne tekrar dokununca gün sayfası açılır.</p></section>
@@ -436,6 +453,7 @@ function vProject(p){
  ${tasks.map(x=>`<div class="task full${x.done?' done':''}"><button class="chk${x.done?' on':''}" data-act="tgl" data-p="${esc(p.id)}" data-t="${esc(x.id)}" aria-label="Tamamlandı">${x.done?I.check:''}</button><div class="tx">${esc(x.text)}${x.due&&!x.done&&x.due<t?`<span class="late">${dueLabel(x.due)}</span>`:''}</div><input class="in due" type="date" value="${esc(x.due||'')}" data-chg="tdue" data-t="${esc(x.id)}" aria-label="Son tarih"><button class="xbtn" data-act="tdel" data-t="${esc(x.id)}" aria-label="Görevi sil">${I.x}</button></div>`).join('')||empty('Görev yok.')}
  </section><section><h2>Proje notları</h2><textarea class="in" rows="7" data-inp="pnotes" placeholder="Fikirler, kararlar, müşteri istekleri…">${esc(p.notes)}</textarea>
  <h2 class="mt">Yaklaşan etkinlikler</h2>${evs.map(e=>evRow(e).replace('<div class="t">',`<div class="t" title="${fmtShort(e.date)}">`).replace(/<small>/,`<small>${fmtShort(e.date)} `)).join('')||empty('Planlı etkinlik yok.')}
+ <h2 class="mt">Sözler ve önemli günler <button class="lnk" data-act="newEvent" data-d="${t}" data-t="soz" data-p="${esc(p.id)}">+ ekle</button></h2>${S.events.filter(e=>e.projectId===p.id&&isImp(e)).sort((a,b)=>a.date.localeCompare(b.date)).map(promRow).join('')||empty('Bu projede işaretli söz ya da önemli gün yok.')}
  <h2 class="mt">Eskizler <button class="lnk" data-act="newSketch" data-p="${esc(p.id)}">+ yeni</button></h2>${sks.length?`<div class="tgrid sm">${sks.map(skCard).join('')}</div>`:empty('Bu projeye ait eskiz yok.')}
  <h2 class="mt">Saha notları <button class="lnk" data-act="newNote" data-p="${esc(p.id)}">+ yeni</button></h2>${nts.length?`<div class="tgrid sm">${nts.map(ntCard).join('')}</div>`:empty('Bu projeye ait saha notu yok.')}
  </section></div>`;
@@ -541,10 +559,11 @@ function openSub(s,v){if(v)view=v;sub=s;if(location.hash!=='#'+view)location.has
 /* ---------- eylemler ---------- */
 const findT=(pid,tid)=>P(pid)?.tasks.find(t=>t.id===tid);
 const ACT={
- newEvent(d){eventModal(null,d.d);if(d.p){const s=document.querySelector('.md [name=projectId]');if(s)s.value=d.p}},
+ newEvent(d){eventModal(null,d.d,d.t);if(d.p){const s=document.querySelector('.md [name=projectId]');if(s)s.value=d.p}},
  editEv(d){const e=S.events.find(x=>x.id===d.id);if(e)eventModal(e)},
  newTask(){taskModal()},
  tgl(d){const t=findT(d.p,d.t);if(t){t.done=!t.done;commit()}},
+ kept(d){const e=S.events.find(x=>x.id===d.id);if(e){e.kept='1';commit();toast('Söz tutuldu olarak işaretlendi')}},
  openP(d){openSub({kind:'project',id:d.id},'projeler')},
  back(){leaveOk(()=>{sub=null;render();scrollTo(0,0)})},
  newP(){projectModal(null)},

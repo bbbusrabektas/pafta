@@ -1,5 +1,5 @@
 // Pafta çevrimdışı önbellek. Uygulamayı güncellediğinde SURUM'ü değiştir.
-const SURUM='pafta-v5';
+const SURUM='pafta-v6';
 const DOSYALAR=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SURUM).then(c=>c.addAll(DOSYALAR)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==SURUM).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
