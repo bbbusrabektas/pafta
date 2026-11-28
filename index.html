@@ -347,7 +347,7 @@ function backupModal(){
  <div class="acts"><button class="btn" data-m="copy">Yedeği kopyala</button></div>
  <label class="f">Yedekten geri yükle<textarea class="in" rows="3" id="imp" placeholder="Yedek metnini buraya yapıştır"></textarea></label>
  <div class="acts"><button class="btn danger" data-m="wipe">Tüm verileri sil</button><span style="flex:1"></span><button class="btn" data-m="close">Kapat</button><button class="btn pri" data-m="imp">Geri yükle</button></div>
- <div class="about"><span class="mark">BB<i>.</i></span><div><b>Pafta, mimar Büşra Bektaş tarafından mimarlar için tasarlandı.</b><p>Öneri ve geri bildirimlerin için yazabilirsin.</p><p><a href="mailto:bb.busrabektas@gmail.com">bb.busrabektas@gmail.com</a><br><a href="https://www.instagram.com/busrabektss/" target="_blank" rel="noopener">Instagram @busrabektss</a><br><a href="https://bbbusrabektas.github.io" target="_blank" rel="noopener">bbbusrabektas.github.io</a></p></div></div>`,{
+ <div class="about"><span class="mark">BB<i>.</i></span><div><b>Pafta, mimar Büşra Bektaş tarafından mimarlar için tasarlandı.</b><p>Öneri ve geri bildirimlerin için yazabilirsin.</p><p>Pafta'yı kaç kişinin kullandığını görmek için yalnızca anonim ziyaret sayısı tutulur (GoatCounter, çerezsiz). Ajanda kayıtların cihazından hiç çıkmaz.</p><p><a href="mailto:bb.busrabektas@gmail.com">bb.busrabektas@gmail.com</a><br><a href="https://www.instagram.com/busrabektss/" target="_blank" rel="noopener">Instagram @busrabektss</a><br><a href="https://bbbusrabektas.github.io" target="_blank" rel="noopener">bbbusrabektas.github.io</a></p></div></div>`,{
  copy(md,b){navigator.clipboard.writeText(json).then(()=>toast('Yedek kopyalandı')).catch(()=>{const t=md.querySelector('#bk');t.focus();t.select();toast('Metni seçip kopyala')});return false},
  imp(md){try{const o=JSON.parse(md.querySelector('#imp').value);if(!['projects','events','sketches','notes'].every(k=>Array.isArray(o[k])))throw 0;S=o;S.daynotes=S.daynotes||{};S.sample=false;sub=null;commit();toast('Yedek geri yüklendi')}catch(e){toast('Bu metin geçerli bir yedek değil');return false}},
  wipe(){confirmBox('Tüm proje, etkinlik, eskiz ve notlar silinsin mi? Geri alınamaz.','Hepsini sil',()=>{S=blank();sub=null;commit()})}},'');
@@ -541,7 +541,9 @@ function compress(file){return new Promise((res,rej)=>{const url=URL.createObjec
  img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
 
 /* ---------- çizim ---------- */
+function badge(){try{if(!S||!('setAppBadge' in navigator))return;const n=allTasks().filter(x=>!x.t.done&&x.t.due&&x.t.due<=TODAY()).length;(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(_){}}
 function render(){
+ badge();
  if(padRO){padRO.disconnect();padRO=null}
  side.querySelectorAll('.nav[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  let h;
@@ -647,5 +649,6 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEW
 })();
 }
 </script>
+<script data-goatcounter="https://bbbusrabektas.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
