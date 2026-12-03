@@ -127,6 +127,9 @@ textarea.in{resize:vertical;line-height:1.5}
 .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
 .wsl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.wsl input{width:120px;accent-color:var(--ink)}
 .padwrap{position:relative;width:100%;aspect-ratio:16/11;background:#fff;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.padwrap.lines{background-image:linear-gradient(transparent calc(100% - 1px),#e6eaf0 calc(100% - 1px));background-size:100% 4.5454%}
+.wsk{width:100%;display:block;border:1px solid var(--line);border-radius:2px;cursor:pointer;background:#fff}
+.dn .pen{font-size:12px;color:var(--mute);font-style:normal}
 .padwrap.grid{background-image:linear-gradient(#e6eaf0 1px,transparent 1px),linear-gradient(90deg,#e6eaf0 1px,transparent 1px);background-size:3.125% 4.5454%}
 .padwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .hint{font-size:14px;color:var(--mute);margin:10px 0 18px}
@@ -257,7 +260,7 @@ let offReady=false,standalone=false,canInstall=false;
 function offFlag(){const el=document.getElementById('offflag');if(!el)return;el.hidden=!offReady;el.textContent=navigator.onLine===false?'İnternet yok · çevrimdışı çalışıyor':'İnternetsiz kullanıma hazır'}
 function flagSave(){document.getElementById('saveflag').hidden=canSave}
 function commit(){save();render()}
-const blank=()=>({v:1,sample:false,projects:[],events:[],sketches:[],notes:[],daynotes:{}});
+const blank=()=>({v:1,sample:false,projects:[],events:[],sketches:[],notes:[],daynotes:{},daysk:{}});
 
 function seed(){
  const t=new Date(),d=n=>ymd(addDays(t,n)),p1=uid(),p2=uid(),p3=uid(),T=(text,due,done=false)=>({id:uid(),text,due,done});
@@ -349,7 +352,7 @@ function backupModal(){
  <div class="acts"><button class="btn danger" data-m="wipe">Tüm verileri sil</button><span style="flex:1"></span><button class="btn" data-m="close">Kapat</button><button class="btn pri" data-m="imp">Geri yükle</button></div>
  <div class="about"><span class="mark">BB<i>.</i></span><div><b>Pafta, mimar Büşra Bektaş tarafından mimarlar için tasarlandı.</b><p>Öneri ve geri bildirimlerin için yazabilirsin.</p><p>Pafta'yı kaç kişinin kullandığını görmek için yalnızca anonim ziyaret sayısı tutulur (GoatCounter, çerezsiz). Ajanda kayıtların cihazından hiç çıkmaz.</p><p><a href="mailto:bb.busrabektas@gmail.com">bb.busrabektas@gmail.com</a><br><a href="https://www.instagram.com/busrabektss/" target="_blank" rel="noopener">Instagram @busrabektss</a><br><a href="https://bbbusrabektas.github.io" target="_blank" rel="noopener">bbbusrabektas.github.io</a></p></div></div>`,{
  copy(md,b){navigator.clipboard.writeText(json).then(()=>toast('Yedek kopyalandı')).catch(()=>{const t=md.querySelector('#bk');t.focus();t.select();toast('Metni seçip kopyala')});return false},
- imp(md){try{const o=JSON.parse(md.querySelector('#imp').value);if(!['projects','events','sketches','notes'].every(k=>Array.isArray(o[k])))throw 0;S=o;S.daynotes=S.daynotes||{};S.sample=false;sub=null;commit();toast('Yedek geri yüklendi')}catch(e){toast('Bu metin geçerli bir yedek değil');return false}},
+ imp(md){try{const o=JSON.parse(md.querySelector('#imp').value);if(!['projects','events','sketches','notes'].every(k=>Array.isArray(o[k])))throw 0;S=o;S.daynotes=S.daynotes||{};S.daysk=S.daysk||{};S.sample=false;sub=null;commit();toast('Yedek geri yüklendi')}catch(e){toast('Bu metin geçerli bir yedek değil');return false}},
  wipe(){confirmBox('Tüm proje, etkinlik, eskiz ve notlar silinsin mi? Geri alınamaz.','Hepsini sil',()=>{S=blank();sub=null;commit()})}},'');
 }
 function lightbox(src){modal(`<img src="${esc(src)}" alt="Saha fotoğrafı"><div class="acts"><button class="btn" data-m="close">Kapat</button></div>`,{},'wide')}
@@ -382,13 +385,13 @@ function planHead(title,kick){
 }
 function dayItems(k){return {evs:S.events.filter(e=>e.date===k),dl:S.projects.filter(p=>p.deadline===k),tk:allTasks().filter(x=>x.t.due===k&&!x.t.done)}}
 function vDay(){
- const d=parse(cur),t=TODAY(),isT=cur===t;
+ const d=parse(cur),t=TODAY(),isT=cur===t;daySK();
  const evs=S.events.filter(e=>e.date===cur).sort(byTime),dueP=S.projects.filter(p=>p.deadline===cur);
  const tasks=isT?allTasks().filter(x=>!x.t.done&&x.t.due&&diff(t,x.t.due)<=3).sort((a,b)=>a.t.due.localeCompare(b.t.due)):allTasks().filter(x=>x.t.due===cur);
  const dls=S.projects.filter(p=>p.deadline&&p.deadline>=cur).sort((a,b)=>a.deadline.localeCompare(b.deadline));
  const near=dls[0]?diff(cur,dls[0].deadline):null,ws=weekStart(d),proms=promList(cur);
  const strip=[0,1,2,3,4,5,6].map(i=>{const x=addDays(ws,i),k=ymd(x),it=dayItems(k),n=it.evs.length+it.dl.length;
-  return `<button class="${k===cur?'on ':''}${k===t?'td':''}" data-act="pick" data-d="${k}"><small>${x.toLocaleDateString('tr-TR',{weekday:'short'})}</small><b>${x.getDate()}</b><i>${it.evs.some(isImp)?'★':''}${n?'•'.repeat(Math.min(n,3)):(it.evs.some(isImp)?'':'&nbsp;')}</i></button>`}).join('');
+  return `<button class="${k===cur?'on ':''}${k===t?'td':''}" data-act="pick" data-d="${k}"><small>${x.toLocaleDateString('tr-TR',{weekday:'short'})}</small><b>${x.getDate()}</b><i>${S.daysk[k]?'✎':''}${it.evs.some(isImp)?'★':''}${n?'•'.repeat(Math.min(n,3)):((it.evs.some(isImp)||S.daysk[k])?'':'&nbsp;')}</i></button>`}).join('');
  return planHead(d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}),`${relLabel(cur)} · ${d.toLocaleDateString('tr-TR',{weekday:'long'})}`)+
  `<div class="strip">${strip}</div>
  <div class="antet"><div><small>Hafta</small><b>${isoWeek(d)}</b></div><div><small>Etkinlik</small><b>${evs.length}</b></div><div><small>${isT?'Yakın görev':'Görev'}</small><b>${tasks.filter(x=>!x.t.done).length}</b></div><div><small>En yakın teslim</small><b class="${near!==null&&near<=7?'red':''}">${near===null?'—':near===0?'Bugün':near+' gün'}</b></div></div>
@@ -397,10 +400,14 @@ function vDay(){
  <div class="two"><section><h2>Günün planı</h2>${dueP.map(p=>`<div class="ev" data-act="openP" data-id="${esc(p.id)}" tabindex="0"><div class="t" style="color:var(--acc)">Teslim</div><div class="b" style="--c:var(--acc)"><b>${esc(p.name)}</b><span>${esc(PHASES[p.phase]||'')}</span></div></div>`).join('')}
  ${evs.length?evs.map(evRow).join(''):(dueP.length?'':empty('Bu gün için etkinlik yok.'))}
  <button class="btn mt8" data-act="newEvent" data-d="${cur}">+ Bu güne etkinlik</button>
- <h2 class="mt">Günün notu</h2><textarea class="in" rows="5" data-inp="daynote" placeholder="Bu güne ait notlar, fikirler, hatırlatmalar…">${esc(S.daynotes[cur]||'')}</textarea></section>
+</section>
  <section><h2>Sözler ve önemli günler <button class="lnk" data-act="newEvent" data-d="${cur}" data-t="soz">+ ekle</button></h2>${proms.length?proms.map(promRow).join(''):empty('Önümüzdeki 30 günde önemli gün ya da verilmiş söz yok.')}
  <h2 class="mt">${isT?'Yapılacaklar <small>önümüzdeki 3 gün</small>':'Bu günün görevleri'}</h2>${tasks.length?tasks.map(taskMini).join(''):empty(isT?'Yakın tarihli görev yok.':'Bu güne tarihli görev yok.')}
- <h2 class="mt">Yaklaşan teslimler</h2>${dls.slice(0,4).map(dlRow).join('')||empty('Teslim tarihi girilmiş proje yok.')}</section></div>`;
+ <h2 class="mt">Yaklaşan teslimler</h2>${dls.slice(0,4).map(dlRow).join('')||empty('Teslim tarihi girilmiş proje yok.')}</section></div>
+ <section class="daynote"><h2 class="mt">Günün notu <small>kalemle yaz, bu güne kaydedilir</small></h2>${dayTools()}
+ <div class="padwrap ${SK.grid?'grid':'lines'}"><canvas id="pad"></canvas></div>
+ <p class="hint">Apple Pencil ile yazdıkların otomatik olarak bu güne kaydedilir. Başka bir güne geçince o günün kâğıdı açılır.</p>
+ <label class="f">Yazılı not<textarea class="in" rows="4" data-inp="daynote" placeholder="İstersen klavyeyle de not ekle…">${esc(S.daynotes[cur]||'')}</textarea></label></section>`;
 }
 function vWeek(){
  const ws=weekStart(parse(cur)),we=addDays(ws,6),t=TODAY();
@@ -410,6 +417,7 @@ function vWeek(){
   ${it.dl.map(p=>`<div class="wev" style="--c:var(--acc)" data-act="openP" data-id="${esc(p.id)}"><b>Teslim</b>${esc(p.name)}</div>`).join('')}
   ${it.evs.map(e=>`<div class="wev" style="--c:${(TYPES[e.type]||TYPES.diger).c}" data-act="editEv" data-id="${esc(e.id)}"><b>${esc(e.start||'')}${isImp(e)?' ★':''}</b>${esc(e.title)}${e.type==='soz'&&e.who?' · '+esc(e.who):''}</div>`).join('')}
   ${it.tk.map(({p,t:tk})=>`<div class="wtk"><button class="chk sm" data-act="tgl" data-p="${esc(p.id)}" data-t="${esc(tk.id)}" aria-label="Tamamla"></button><span>${esc(tk.text)}</span></div>`).join('')}
+  ${S.daysk[k]?`<img class="wsk" src="${esc(S.daysk[k].thumb)}" data-act="openDay" data-d="${k}" alt="Günün el yazısı notu">`:''}
   ${S.daynotes[k]?`<div class="wnote" data-act="openDay" data-d="${k}">${esc(S.daynotes[k])}</div>`:''}
   <button class="wadd" data-act="newEvent" data-d="${k}" aria-label="Etkinlik ekle">+</button></div></div>`}).join('');
  return planHead(title,`${isoWeek(ws)}. hafta`)+`<div class="week">${cols}</div>`;
@@ -418,7 +426,7 @@ function vMonth(){
  const c=parse(cur),m=new Date(c.getFullYear(),c.getMonth(),1),start=weekStart(m),t=TODAY();
  const cells=[];for(let i=0;i<42;i++){const d=addDays(start,i),k=ymd(d),it=dayItems(k);it.evs.sort(byTime);
   const items=[...it.dl.map(p=>({c:'var(--acc)',l:'Teslim: '+p.name})),...it.evs.map(e=>({c:(TYPES[e.type]||TYPES.diger).c,l:(isImp(e)?'★ ':'')+(e.start?e.start+' ':'')+e.title}))];
-  cells.push(`<div class="${d.getMonth()!==m.getMonth()?'out ':''}${k===t?'td ':''}${k===cur?'sel':''}" data-act="pick" data-d="${k}"><span class="dn"><span class="n">${d.getDate()}</span>${it.evs.some(isImp)?'<i class="star">★</i>':''}</span><div class="pills">${items.slice(0,3).map(x=>`<span class="pill" style="--c:${x.c}">${esc(x.l)}</span>`).join('')}</div>${items.length>3?`<span class="more">+${items.length-3} daha</span>`:''}</div>`);}
+  cells.push(`<div class="${d.getMonth()!==m.getMonth()?'out ':''}${k===t?'td ':''}${k===cur?'sel':''}" data-act="pick" data-d="${k}"><span class="dn"><span class="n">${d.getDate()}</span>${it.evs.some(isImp)?'<i class="star">★</i>':''}${S.daysk[k]?'<i class="pen">✎</i>':''}</span><div class="pills">${items.slice(0,3).map(x=>`<span class="pill" style="--c:${x.c}">${esc(x.l)}</span>`).join('')}</div>${items.length>3?`<span class="more">+${items.length-3} daha</span>`:''}</div>`);}
  const de=S.events.filter(e=>e.date===cur).sort(byTime),dd=S.projects.filter(p=>p.deadline===cur),dt=allTasks().filter(x=>x.t.due===cur);
  return planHead(m.toLocaleDateString('tr-TR',{month:'long',year:'numeric'}),`${m.getFullYear()}`)+
  `<div class="calwrap"><section><div class="cal">${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells.join('')}</div><p class="hint">Bir güne dokun, sağda özeti görünsün; aynı güne tekrar dokununca gün sayfası açılır.</p></section>
@@ -464,7 +472,8 @@ const ntCard=n=>`<button class="tc" data-act="openNt" data-id="${esc(n.id)}">${n
 function vSketches(){
  const sks=[...S.sketches].sort((a,b)=>b.date.localeCompare(a.date));
  return `<div class="hd"><h1>Eskizler</h1><div class="hacts"><button class="btn pri" data-act="newSketch">+ Yeni eskiz</button></div></div>
- ${sks.length?`<div class="tgrid">${sks.map(skCard).join('')}</div>`:empty('Henüz eskiz yok. Apple Pencil ile ızgaralı kâğıda çizmeye başla.')}`;
+ ${sks.length?`<div class="tgrid">${sks.map(skCard).join('')}</div>`:empty('Henüz eskiz yok. Apple Pencil ile ızgaralı kâğıda çizmeye başla.')}
+ ${(()=>{const ks=Object.keys(S.daysk||{}).sort().reverse();return ks.length?`<h2 class="mt">Günlük el yazısı notlar</h2><div class="tgrid">${ks.map(k=>`<button class="tc" data-act="openDay" data-d="${k}"><img src="${esc(S.daysk[k].thumb)}" alt=""><div><b style="text-transform:capitalize">${fmtLong(k)}</b><span>Gün sayfasında aç</span></div></button>`).join('')}</div>`:''})()}`;
 }
 function vNotes(){
  const ns=[...S.notes].sort((a,b)=>b.date.localeCompare(a.date));
@@ -479,8 +488,19 @@ const lw=(s,p)=>s.w*(.35+p*1.3);
 function seg(ctx,s,i){const a=s.pts[i-1],b=s.pts[i];ctx.strokeStyle=s.c;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=lw(s,(a[2]+b[2])/2);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
 function drawStroke(ctx,s){if(s.pts.length===1){const p=s.pts[0];ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(p[0],p[1],lw(s,p[2])/2,0,7);ctx.fill();return}for(let i=1;i<s.pts.length;i++)seg(ctx,s,i)}
 function thumb(sk){const W=480,H=330,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=W/LW;x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ if(sk.lines){x.strokeStyle='#e6eaf0';x.lineWidth=1;for(let j=1;j<22;j++){x.beginPath();x.moveTo(0,j*50*k);x.lineTo(W,j*50*k);x.stroke()}}
  if(sk.grid){x.strokeStyle='#e6eaf0';x.lineWidth=1;for(let i=1;i<32;i++){x.beginPath();x.moveTo(i*50*k,0);x.lineTo(i*50*k,H);x.stroke()}for(let j=1;j<22;j++){x.beginPath();x.moveTo(0,j*50*k);x.lineTo(W,j*50*k);x.stroke()}}
  x.setTransform(k,0,0,k,0,0);sk.strokes.forEach(s=>drawStroke(x,s));return c.toDataURL('image/jpeg',.82)}
+function daySK(){if(!SK||SK.dayKey!==cur||SK._s!==S){const ds=S.daysk[cur];SK={dayKey:cur,_s:S,strokes:(ds?.strokes||[]).slice(),grid:!!ds?.grid,dirty:false};hist=[];redoS=[]}}
+function persistDay(){if(!SK||!SK.dayKey)return;const k=SK.dayKey;if(SK.strokes.length)S.daysk[k]={strokes:SK.strokes,grid:!!SK.grid,thumb:thumb({strokes:SK.strokes,grid:SK.grid,lines:!SK.grid})};else delete S.daysk[k];save()}
+function dayTools(){return `<div class="tools" role="toolbar">
+ <button class="tool${tool==='pen'?' on':''}" data-act="tool" data-t="pen" aria-label="Kalem">${I.pen}</button>
+ <button class="tool${tool==='eraser'?' on':''}" data-act="tool" data-t="eraser" aria-label="Silgi">${I.eraser}</button><span class="sep"></span>
+ ${INKS.map(c=>`<button class="tool${c===inkC&&tool==='pen'?' on':''}" data-act="ink" data-c="${c}" aria-label="Renk"><span class="sw" style="--c:${c}"></span></button>`).join('')}<span class="sep"></span>
+ <label class="wsl">Kalınlık<input type="range" min="1" max="14" value="${inkW}" data-inp="inkw"></label><span class="sep"></span>
+ <button class="tool${SK.grid?' on':''}" data-act="grid" aria-label="Kareli ya da çizgili kâğıt">${I.grid}</button>
+ <button class="tool" data-act="undo" aria-label="Geri al">${I.undo}</button><button class="tool" data-act="redo" aria-label="Yinele">${I.redo}</button>
+ <button class="tool" data-act="skClear" aria-label="Kâğıdı temizle">${I.trash}</button></div>`}
 function vSketch(){
  return `<button class="back" data-act="back">‹ Eskizler</button>
  <div class="skhead"><input class="in ttl" data-inp="sktitle" value="${esc(SK.title)}" placeholder="Eskiz adı" aria-label="Eskiz adı"><select class="in" data-chg="skproj" aria-label="Proje">${projOptions(SK.projectId)}</select><button class="btn pri" data-act="skSave">Kaydet</button></div>
@@ -514,7 +534,7 @@ function mountPad(){
  });
  c.addEventListener('pointermove',e=>{if(!cur)return;const list=e.getCoalescedEvents?e.getCoalescedEvents():[];
   for(const ev of (list.length?list:[e])){const p=pt(ev);if(cur.erase)erase(p);else{cur.pts.push(p);seg(ctx,cur,cur.pts.length-1)}}});
- const end=()=>{cur=null};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+ const end=()=>{if(cur){cur=null;persistDay()}};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
 }
 
 /* ---------- saha notu formu ---------- */
@@ -552,7 +572,7 @@ function render(){
  else if(sub?.kind==='note')h=vNote();
  if(!h)h={gun:vDay,hafta:vWeek,ay:vMonth,projeler:vProjects,eskiz:vSketches,saha:vNotes}[view]();
  main.innerHTML=h;
- if(sub?.kind==='sketch')mountPad();
+ if(sub?.kind==='sketch'||(!sub&&view==='gun'&&document.getElementById('pad')))mountPad();
 }
 function leaveOk(cb){const dirty=(sub?.kind==='sketch'&&SK?.dirty)||(sub?.kind==='note'&&NT?.dirty);if(!dirty)return cb();confirmBox('Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?','Kaydetmeden çık',cb)}
 function go(v){leaveOk(()=>{view=v;sub=null;if(location.hash!=='#'+v)location.hash=v;render();scrollTo(0,0)})}
@@ -584,10 +604,10 @@ const ACT={
  openSk(d){const s=S.sketches.find(x=>x.id===d.id);if(!s)return;SK={...s,strokes:s.strokes.slice(),dirty:false};hist=[];redoS=[];openSub({kind:'sketch'},'eskiz')},
  tool(d){tool=d.t;render()},
  ink(d){inkC=d.c;tool='pen';render()},
- grid(){SK.grid=!SK.grid;SK.dirty=true;render()},
- undo(){if(!hist.length)return;redoS.push(SK.strokes);SK.strokes=hist.pop();SK.dirty=true;pad.redraw()},
- redo(){if(!redoS.length)return;hist.push(SK.strokes);SK.strokes=redoS.pop();SK.dirty=true;pad.redraw()},
- skClear(){if(!SK.strokes.length)return;confirmBox('Kâğıt temizlensin mi? Geri al ile geri getirebilirsin.','Temizle',()=>{hist.push(SK.strokes);SK.strokes=[];SK.dirty=true;pad.redraw()})},
+ grid(){SK.grid=!SK.grid;SK.dirty=true;persistDay();render()},
+ undo(){if(!hist.length)return;redoS.push(SK.strokes);SK.strokes=hist.pop();SK.dirty=true;pad.redraw();persistDay()},
+ redo(){if(!redoS.length)return;hist.push(SK.strokes);SK.strokes=redoS.pop();SK.dirty=true;pad.redraw();persistDay()},
+ skClear(){if(!SK.strokes.length)return;confirmBox('Kâğıt temizlensin mi? Geri al ile geri getirebilirsin.','Temizle',()=>{hist.push(SK.strokes);SK.strokes=[];SK.dirty=true;pad.redraw();persistDay()})},
  skSave(){const title=SK.title.trim()||'Eskiz · '+fmtShort(TODAY());
   const rec={id:SK.id||uid(),title,projectId:SK.projectId,date:SK.date||TODAY(),strokes:SK.strokes,grid:SK.grid,thumb:thumb(SK)};
   const i=S.sketches.findIndex(x=>x.id===rec.id);if(i>=0)S.sketches[i]=rec;else S.sketches.push(rec);
@@ -627,7 +647,7 @@ function move(n){const x=parse(cur);
  if(view==='ay'){const m=new Date(x.getFullYear(),x.getMonth()+n,1),last=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();cur=ymd(new Date(m.getFullYear(),m.getMonth(),Math.min(x.getDate(),last)))}
  else cur=ymd(addDays(x,view==='hafta'?7*n:n));render()}
 let sw=null;
-main.addEventListener('touchstart',e=>{if(sub||!PLAN[view]||e.touches.length!==1||e.target.closest('input,textarea,select,.cal'))return sw=null;sw={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+main.addEventListener('touchstart',e=>{if(sub||!PLAN[view]||e.touches.length!==1||e.target.closest('input,textarea,select,.cal,.padwrap,.tools'))return sw=null;sw={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 main.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;if(Math.abs(dx)>70&&Math.abs(dy)<45)move(dx<0?1:-1)},{passive:true});
 document.addEventListener('keydown',e=>{if(sub||!PLAN[view]||document.querySelector('.ov')||e.target.closest('input,textarea,select'))return;
  if(e.key==='ArrowLeft')move(-1);else if(e.key==='ArrowRight')move(1);else if(e.key==='t'||e.key==='T'){cur=TODAY();render()}});
@@ -638,7 +658,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEW
 
 (async()=>{
  try{await DB.open();const raw=await DB.get('state');S=raw?JSON.parse(raw):seed();if(!raw)save()}catch(e){canSave=false;S=S||seed()}
- S.daynotes=S.daynotes||{};
+ S.daynotes=S.daynotes||{};S.daysk=S.daysk||{};
  view='gun';cur=TODAY();lastT=cur;if(location.hash!=='#gun')try{history.replaceState(null,'','#gun')}catch(_){}flagSave();render();
  let framed=true;try{framed=window.self!==window.top}catch(_){}
  try{if('serviceWorker' in navigator&&window.isSecureContext&&!framed){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offReady=true;offFlag()}).catch(()=>{})}}catch(_){}
