@@ -118,7 +118,7 @@ textarea.in{resize:vertical;line-height:1.5}
 .tc .noimg{background:var(--panel)}
 .tc div{padding:10px 12px}.tc b{display:block;line-height:1.3}.tc span{font-size:13px;color:var(--mute)}
 .tc p{margin:6px 0 0;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.skhead{display:grid;grid-template-columns:minmax(0,1fr) 220px auto;gap:8px;margin-bottom:10px}
+.skhead{display:grid;grid-template-columns:minmax(0,1fr) 170px 190px auto;gap:8px;margin-bottom:10px}
 .skhead .ttl{font-size:20px;font-weight:300}
 .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
 .tool{width:44px;height:44px;border:1px solid var(--line);border-radius:2px;background:var(--bg);display:grid;place-items:center;cursor:pointer;padding:0}
@@ -127,6 +127,9 @@ textarea.in{resize:vertical;line-height:1.5}
 .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
 .wsl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.wsl input{width:120px;accent-color:var(--ink)}
 .padwrap{position:relative;width:100%;aspect-ratio:16/11;background:#fff;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.padwrap,.padwrap *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.drawing *:not(input):not(textarea):not(select){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dayadd{display:block;width:100%;cursor:pointer;background:none;font:inherit;color:var(--mute)}
 .padwrap.lines{background-image:linear-gradient(transparent calc(100% - 1px),#e6eaf0 calc(100% - 1px));background-size:100% 4.5454%}
 .wsk{width:100%;display:block;border:1px solid var(--line);border-radius:2px;cursor:pointer;background:#fff}
 .dn .pen{font-size:12px;color:var(--mute);font-style:normal}
@@ -193,7 +196,7 @@ textarea.in{resize:vertical;line-height:1.5}
  .cal>div{min-height:58px;padding:3px}.pills{flex-direction:row;flex-wrap:wrap}
  .pill{font-size:0;width:7px;height:7px;padding:0;border:0;border-radius:9px;background:var(--c)}
  .more{display:none}
- .skhead{grid-template-columns:minmax(0,1fr) auto}.skhead select{grid-column:1/-1;grid-row:2}
+ .skhead{grid-template-columns:minmax(0,1fr) auto}.skhead select{grid-column:1/-1;grid-row:2}.skhead input[type=date]{grid-column:1/-1;grid-row:3}
 }
 @media(max-width:600px){
  .antet{grid-template-columns:repeat(2,minmax(0,1fr))}.antet>div:nth-child(2){border-right:0}.antet>div:nth-child(-n+2){border-bottom:1px solid var(--ink)}
@@ -352,7 +355,7 @@ function backupModal(){
  <div class="acts"><button class="btn danger" data-m="wipe">Tüm verileri sil</button><span style="flex:1"></span><button class="btn" data-m="close">Kapat</button><button class="btn pri" data-m="imp">Geri yükle</button></div>
  <div class="about"><span class="mark">BB<i>.</i></span><div><b>Pafta, mimar Büşra Bektaş tarafından mimarlar için tasarlandı.</b><p>Öneri ve geri bildirimlerin için yazabilirsin.</p><p>Pafta'yı kaç kişinin kullandığını görmek için yalnızca anonim ziyaret sayısı tutulur (GoatCounter, çerezsiz). Ajanda kayıtların cihazından hiç çıkmaz.</p><p><a href="mailto:bb.busrabektas@gmail.com">bb.busrabektas@gmail.com</a><br><a href="https://www.instagram.com/busrabektss/" target="_blank" rel="noopener">Instagram @busrabektss</a><br><a href="https://bbbusrabektas.github.io" target="_blank" rel="noopener">bbbusrabektas.github.io</a></p></div></div>`,{
  copy(md,b){navigator.clipboard.writeText(json).then(()=>toast('Yedek kopyalandı')).catch(()=>{const t=md.querySelector('#bk');t.focus();t.select();toast('Metni seçip kopyala')});return false},
- imp(md){try{const o=JSON.parse(md.querySelector('#imp').value);if(!['projects','events','sketches','notes'].every(k=>Array.isArray(o[k])))throw 0;S=o;S.daynotes=S.daynotes||{};S.daysk=S.daysk||{};S.sample=false;sub=null;commit();toast('Yedek geri yüklendi')}catch(e){toast('Bu metin geçerli bir yedek değil');return false}},
+ imp(md){try{const o=JSON.parse(md.querySelector('#imp').value);if(!['projects','events','sketches','notes'].every(k=>Array.isArray(o[k])))throw 0;S=o;S.daynotes=S.daynotes||{};S.daysk=S.daysk||{};migrateDaySk();S.sample=false;sub=null;commit();toast('Yedek geri yüklendi')}catch(e){toast('Bu metin geçerli bir yedek değil');return false}},
  wipe(){confirmBox('Tüm proje, etkinlik, eskiz ve notlar silinsin mi? Geri alınamaz.','Hepsini sil',()=>{S=blank();sub=null;commit()})}},'');
 }
 function lightbox(src){modal(`<img src="${esc(src)}" alt="Saha fotoğrafı"><div class="acts"><button class="btn" data-m="close">Kapat</button></div>`,{},'wide')}
@@ -385,13 +388,13 @@ function planHead(title,kick){
 }
 function dayItems(k){return {evs:S.events.filter(e=>e.date===k),dl:S.projects.filter(p=>p.deadline===k),tk:allTasks().filter(x=>x.t.due===k&&!x.t.done)}}
 function vDay(){
- const d=parse(cur),t=TODAY(),isT=cur===t;daySK();
+ const d=parse(cur),t=TODAY(),isT=cur===t;
  const evs=S.events.filter(e=>e.date===cur).sort(byTime),dueP=S.projects.filter(p=>p.deadline===cur);
  const tasks=isT?allTasks().filter(x=>!x.t.done&&x.t.due&&diff(t,x.t.due)<=3).sort((a,b)=>a.t.due.localeCompare(b.t.due)):allTasks().filter(x=>x.t.due===cur);
  const dls=S.projects.filter(p=>p.deadline&&p.deadline>=cur).sort((a,b)=>a.deadline.localeCompare(b.deadline));
  const near=dls[0]?diff(cur,dls[0].deadline):null,ws=weekStart(d),proms=promList(cur);
  const strip=[0,1,2,3,4,5,6].map(i=>{const x=addDays(ws,i),k=ymd(x),it=dayItems(k),n=it.evs.length+it.dl.length;
-  return `<button class="${k===cur?'on ':''}${k===t?'td':''}" data-act="pick" data-d="${k}"><small>${x.toLocaleDateString('tr-TR',{weekday:'short'})}</small><b>${x.getDate()}</b><i>${S.daysk[k]?'✎':''}${it.evs.some(isImp)?'★':''}${n?'•'.repeat(Math.min(n,3)):((it.evs.some(isImp)||S.daysk[k])?'':'&nbsp;')}</i></button>`}).join('');
+  return `<button class="${k===cur?'on ':''}${k===t?'td':''}" data-act="pick" data-d="${k}"><small>${x.toLocaleDateString('tr-TR',{weekday:'short'})}</small><b>${x.getDate()}</b><i>${hasSk(k)?'✎':''}${it.evs.some(isImp)?'★':''}${n?'•'.repeat(Math.min(n,3)):((it.evs.some(isImp)||hasSk(k))?'':'&nbsp;')}</i></button>`}).join('');
  return planHead(d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}),`${relLabel(cur)} · ${d.toLocaleDateString('tr-TR',{weekday:'long'})}`)+
  `<div class="strip">${strip}</div>
  <div class="antet"><div><small>Hafta</small><b>${isoWeek(d)}</b></div><div><small>Etkinlik</small><b>${evs.length}</b></div><div><small>${isT?'Yakın görev':'Görev'}</small><b>${tasks.filter(x=>!x.t.done).length}</b></div><div><small>En yakın teslim</small><b class="${near!==null&&near<=7?'red':''}">${near===null?'—':near===0?'Bugün':near+' gün'}</b></div></div>
@@ -404,9 +407,8 @@ function vDay(){
  <section><h2>Sözler ve önemli günler <button class="lnk" data-act="newEvent" data-d="${cur}" data-t="soz">+ ekle</button></h2>${proms.length?proms.map(promRow).join(''):empty('Önümüzdeki 30 günde önemli gün ya da verilmiş söz yok.')}
  <h2 class="mt">${isT?'Yapılacaklar <small>önümüzdeki 3 gün</small>':'Bu günün görevleri'}</h2>${tasks.length?tasks.map(taskMini).join(''):empty(isT?'Yakın tarihli görev yok.':'Bu güne tarihli görev yok.')}
  <h2 class="mt">Yaklaşan teslimler</h2>${dls.slice(0,4).map(dlRow).join('')||empty('Teslim tarihi girilmiş proje yok.')}</section></div>
- <section class="daynote"><h2 class="mt">Günün notu <small>kalemle yaz, bu güne kaydedilir</small></h2>${dayTools()}
- <div class="padwrap ${SK.grid?'grid':'lines'}"><canvas id="pad"></canvas></div>
- <p class="hint">Apple Pencil ile yazdıkların otomatik olarak bu güne kaydedilir. Başka bir güne geçince o günün kâğıdı açılır.</p>
+ <section class="daynote"><h2 class="mt">Günün notu ve eskizleri <button class="lnk" data-act="newSketch" data-dt="${cur}">+ kalemle yaz</button></h2>
+ ${(()=>{const ds=S.sketches.filter(s=>s.date===cur);return ds.length?`<div class="tgrid sm">${ds.map(s=>skCard(s).replace('data-act="openSk"','data-act="openSk" data-from="gun"')).join('')}</div>`:`<button class="empty dayadd" data-act="newSketch" data-dt="${cur}">Bu güne Apple Pencil ile not ya da eskiz eklemek için dokun. Tam ekran kâğıt açılır.</button>`})()}
  <label class="f">Yazılı not<textarea class="in" rows="4" data-inp="daynote" placeholder="İstersen klavyeyle de not ekle…">${esc(S.daynotes[cur]||'')}</textarea></label></section>`;
 }
 function vWeek(){
@@ -417,7 +419,7 @@ function vWeek(){
   ${it.dl.map(p=>`<div class="wev" style="--c:var(--acc)" data-act="openP" data-id="${esc(p.id)}"><b>Teslim</b>${esc(p.name)}</div>`).join('')}
   ${it.evs.map(e=>`<div class="wev" style="--c:${(TYPES[e.type]||TYPES.diger).c}" data-act="editEv" data-id="${esc(e.id)}"><b>${esc(e.start||'')}${isImp(e)?' ★':''}</b>${esc(e.title)}${e.type==='soz'&&e.who?' · '+esc(e.who):''}</div>`).join('')}
   ${it.tk.map(({p,t:tk})=>`<div class="wtk"><button class="chk sm" data-act="tgl" data-p="${esc(p.id)}" data-t="${esc(tk.id)}" aria-label="Tamamla"></button><span>${esc(tk.text)}</span></div>`).join('')}
-  ${S.daysk[k]?`<img class="wsk" src="${esc(S.daysk[k].thumb)}" data-act="openDay" data-d="${k}" alt="Günün el yazısı notu">`:''}
+  ${S.sketches.filter(s=>s.date===k).slice(0,2).map(s=>`<img class="wsk" src="${esc(s.thumb)}" data-act="openSk" data-id="${esc(s.id)}" data-from="gun" alt="${esc(s.title)}">`).join('')}
   ${S.daynotes[k]?`<div class="wnote" data-act="openDay" data-d="${k}">${esc(S.daynotes[k])}</div>`:''}
   <button class="wadd" data-act="newEvent" data-d="${k}" aria-label="Etkinlik ekle">+</button></div></div>`}).join('');
  return planHead(title,`${isoWeek(ws)}. hafta`)+`<div class="week">${cols}</div>`;
@@ -426,7 +428,7 @@ function vMonth(){
  const c=parse(cur),m=new Date(c.getFullYear(),c.getMonth(),1),start=weekStart(m),t=TODAY();
  const cells=[];for(let i=0;i<42;i++){const d=addDays(start,i),k=ymd(d),it=dayItems(k);it.evs.sort(byTime);
   const items=[...it.dl.map(p=>({c:'var(--acc)',l:'Teslim: '+p.name})),...it.evs.map(e=>({c:(TYPES[e.type]||TYPES.diger).c,l:(isImp(e)?'★ ':'')+(e.start?e.start+' ':'')+e.title}))];
-  cells.push(`<div class="${d.getMonth()!==m.getMonth()?'out ':''}${k===t?'td ':''}${k===cur?'sel':''}" data-act="pick" data-d="${k}"><span class="dn"><span class="n">${d.getDate()}</span>${it.evs.some(isImp)?'<i class="star">★</i>':''}${S.daysk[k]?'<i class="pen">✎</i>':''}</span><div class="pills">${items.slice(0,3).map(x=>`<span class="pill" style="--c:${x.c}">${esc(x.l)}</span>`).join('')}</div>${items.length>3?`<span class="more">+${items.length-3} daha</span>`:''}</div>`);}
+  cells.push(`<div class="${d.getMonth()!==m.getMonth()?'out ':''}${k===t?'td ':''}${k===cur?'sel':''}" data-act="pick" data-d="${k}"><span class="dn"><span class="n">${d.getDate()}</span>${it.evs.some(isImp)?'<i class="star">★</i>':''}${hasSk(k)?'<i class="pen">✎</i>':''}</span><div class="pills">${items.slice(0,3).map(x=>`<span class="pill" style="--c:${x.c}">${esc(x.l)}</span>`).join('')}</div>${items.length>3?`<span class="more">+${items.length-3} daha</span>`:''}</div>`);}
  const de=S.events.filter(e=>e.date===cur).sort(byTime),dd=S.projects.filter(p=>p.deadline===cur),dt=allTasks().filter(x=>x.t.due===cur);
  return planHead(m.toLocaleDateString('tr-TR',{month:'long',year:'numeric'}),`${m.getFullYear()}`)+
  `<div class="calwrap"><section><div class="cal">${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells.join('')}</div><p class="hint">Bir güne dokun, sağda özeti görünsün; aynı güne tekrar dokununca gün sayfası açılır.</p></section>
@@ -472,8 +474,7 @@ const ntCard=n=>`<button class="tc" data-act="openNt" data-id="${esc(n.id)}">${n
 function vSketches(){
  const sks=[...S.sketches].sort((a,b)=>b.date.localeCompare(a.date));
  return `<div class="hd"><h1>Eskizler</h1><div class="hacts"><button class="btn pri" data-act="newSketch">+ Yeni eskiz</button></div></div>
- ${sks.length?`<div class="tgrid">${sks.map(skCard).join('')}</div>`:empty('Henüz eskiz yok. Apple Pencil ile ızgaralı kâğıda çizmeye başla.')}
- ${(()=>{const ks=Object.keys(S.daysk||{}).sort().reverse();return ks.length?`<h2 class="mt">Günlük el yazısı notlar</h2><div class="tgrid">${ks.map(k=>`<button class="tc" data-act="openDay" data-d="${k}"><img src="${esc(S.daysk[k].thumb)}" alt=""><div><b style="text-transform:capitalize">${fmtLong(k)}</b><span>Gün sayfasında aç</span></div></button>`).join('')}</div>`:''})()}`;
+ ${sks.length?`<div class="tgrid">${sks.map(skCard).join('')}</div>`:empty('Henüz eskiz yok. Apple Pencil ile ızgaralı kâğıda çizmeye başla.')}`;
 }
 function vNotes(){
  const ns=[...S.notes].sort((a,b)=>b.date.localeCompare(a.date));
@@ -491,6 +492,8 @@ function thumb(sk){const W=480,H=330,c=document.createElement('canvas');c.width=
  if(sk.lines){x.strokeStyle='#e6eaf0';x.lineWidth=1;for(let j=1;j<22;j++){x.beginPath();x.moveTo(0,j*50*k);x.lineTo(W,j*50*k);x.stroke()}}
  if(sk.grid){x.strokeStyle='#e6eaf0';x.lineWidth=1;for(let i=1;i<32;i++){x.beginPath();x.moveTo(i*50*k,0);x.lineTo(i*50*k,H);x.stroke()}for(let j=1;j<22;j++){x.beginPath();x.moveTo(0,j*50*k);x.lineTo(W,j*50*k);x.stroke()}}
  x.setTransform(k,0,0,k,0,0);sk.strokes.forEach(s=>drawStroke(x,s));return c.toDataURL('image/jpeg',.82)}
+const hasSk=k=>S.sketches.some(s=>s.date===k);
+function migrateDaySk(){const d=S.daysk||{};for(const k of Object.keys(d)){const x=d[k];if(x&&x.strokes&&x.strokes.length)S.sketches.push({id:uid(),title:'Günün notu · '+fmtShort(k),projectId:'',date:k,strokes:x.strokes,grid:!!x.grid,lines:!x.grid,thumb:x.thumb})}S.daysk={}}
 function daySK(){if(!SK||SK.dayKey!==cur||SK._s!==S){const ds=S.daysk[cur];SK={dayKey:cur,_s:S,strokes:(ds?.strokes||[]).slice(),grid:!!ds?.grid,dirty:false};hist=[];redoS=[]}}
 function persistDay(){if(!SK||!SK.dayKey)return;const k=SK.dayKey;if(SK.strokes.length)S.daysk[k]={strokes:SK.strokes,grid:!!SK.grid,thumb:thumb({strokes:SK.strokes,grid:SK.grid,lines:!SK.grid})};else delete S.daysk[k];save()}
 function dayTools(){return `<div class="tools" role="toolbar">
@@ -502,8 +505,8 @@ function dayTools(){return `<div class="tools" role="toolbar">
  <button class="tool" data-act="undo" aria-label="Geri al">${I.undo}</button><button class="tool" data-act="redo" aria-label="Yinele">${I.redo}</button>
  <button class="tool" data-act="skClear" aria-label="Kâğıdı temizle">${I.trash}</button></div>`}
 function vSketch(){
- return `<button class="back" data-act="back">‹ Eskizler</button>
- <div class="skhead"><input class="in ttl" data-inp="sktitle" value="${esc(SK.title)}" placeholder="Eskiz adı" aria-label="Eskiz adı"><select class="in" data-chg="skproj" aria-label="Proje">${projOptions(SK.projectId)}</select><button class="btn pri" data-act="skSave">Kaydet</button></div>
+ return `<button class="back" data-act="back">${view==='gun'?'‹ Gün sayfası':'‹ Eskizler'}</button>
+ <div class="skhead"><input class="in ttl" data-inp="sktitle" value="${esc(SK.title)}" placeholder="Eskiz adı" aria-label="Eskiz adı"><select class="in" data-chg="skproj" aria-label="Proje">${projOptions(SK.projectId)}</select><input class="in" type="date" data-chg="skdate" value="${esc(SK.date||TODAY())}" aria-label="Tarih"><button class="btn pri" data-act="skSave">Kaydet</button></div>
  <div class="tools" role="toolbar">
  <button class="tool${tool==='pen'?' on':''}" data-act="tool" data-t="pen" aria-label="Kalem">${I.pen}</button>
  <button class="tool${tool==='eraser'?' on':''}" data-act="tool" data-t="eraser" aria-label="Silgi">${I.eraser}</button><span class="sep"></span>
@@ -512,7 +515,7 @@ function vSketch(){
  <button class="tool${SK.grid?' on':''}" data-act="grid" aria-label="Izgara">${I.grid}</button>
  <button class="tool" data-act="undo" aria-label="Geri al">${I.undo}</button><button class="tool" data-act="redo" aria-label="Yinele">${I.redo}</button>
  <button class="tool" data-act="skClear" aria-label="Kâğıdı temizle">${I.trash}</button></div>
- <div class="padwrap${SK.grid?' grid':''}"><canvas id="pad"></canvas></div>
+ <div class="padwrap${SK.grid?' grid':SK.lines?' lines':''}"><canvas id="pad"></canvas></div>
  <p class="hint">Apple Pencil ile çizmeye başlayınca parmak dokunuşları yok sayılır; avucunu ekrana rahatça yaslayabilirsin. Kalem baskısı çizgi kalınlığını değiştirir. Silgi, dokunduğu çizgiyi bütün olarak siler.</p>
  ${SK.id?'<button class="btn danger" data-act="skDel">Eskizi sil</button>':''}`;
 }
@@ -563,7 +566,7 @@ function compress(file){return new Promise((res,rej)=>{const url=URL.createObjec
 /* ---------- çizim ---------- */
 function badge(){try{if(!S||!('setAppBadge' in navigator))return;const n=allTasks().filter(x=>!x.t.done&&x.t.due&&x.t.due<=TODAY()).length;(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(_){}}
 function render(){
- badge();
+ badge();document.body.classList.toggle('drawing',sub?.kind==='sketch');
  if(padRO){padRO.disconnect();padRO=null}
  side.querySelectorAll('.nav[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  let h;
@@ -572,7 +575,7 @@ function render(){
  else if(sub?.kind==='note')h=vNote();
  if(!h)h={gun:vDay,hafta:vWeek,ay:vMonth,projeler:vProjects,eskiz:vSketches,saha:vNotes}[view]();
  main.innerHTML=h;
- if(sub?.kind==='sketch'||(!sub&&view==='gun'&&document.getElementById('pad')))mountPad();
+ if(sub?.kind==='sketch')mountPad();
 }
 function leaveOk(cb){const dirty=(sub?.kind==='sketch'&&SK?.dirty)||(sub?.kind==='note'&&NT?.dirty);if(!dirty)return cb();confirmBox('Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?','Kaydetmeden çık',cb)}
 function go(v){leaveOk(()=>{view=v;sub=null;if(location.hash!=='#'+v)location.hash=v;render();scrollTo(0,0)})}
@@ -600,16 +603,16 @@ const ACT={
  clearSample(){confirmBox('Örnek kayıtlar silinsin mi?','Temizle',()=>{S=blank();commit()})},
  backup(){backupModal()},
  hideInstall(){S.hideInstall=true;commit()},
- newSketch(d){SK={id:null,title:'',projectId:d.p||'',strokes:[],grid:true,dirty:false};hist=[];redoS=[];openSub({kind:'sketch'},'eskiz')},
- openSk(d){const s=S.sketches.find(x=>x.id===d.id);if(!s)return;SK={...s,strokes:s.strokes.slice(),dirty:false};hist=[];redoS=[];openSub({kind:'sketch'},'eskiz')},
+ newSketch(d){SK={id:null,title:'',projectId:d.p||'',strokes:[],grid:!d.dt,lines:!!d.dt,date:d.dt||TODAY(),dirty:false};hist=[];redoS=[];if(d.dt)cur=d.dt;openSub({kind:'sketch'},d.dt?'gun':'eskiz')},
+ openSk(d){const s=S.sketches.find(x=>x.id===d.id);if(!s)return;SK={...s,strokes:s.strokes.slice(),dirty:false};hist=[];redoS=[];if(d.from==='gun'&&s.date)cur=s.date;openSub({kind:'sketch'},d.from==='gun'?'gun':'eskiz')},
  tool(d){tool=d.t;render()},
  ink(d){inkC=d.c;tool='pen';render()},
  grid(){SK.grid=!SK.grid;SK.dirty=true;persistDay();render()},
  undo(){if(!hist.length)return;redoS.push(SK.strokes);SK.strokes=hist.pop();SK.dirty=true;pad.redraw();persistDay()},
  redo(){if(!redoS.length)return;hist.push(SK.strokes);SK.strokes=redoS.pop();SK.dirty=true;pad.redraw();persistDay()},
  skClear(){if(!SK.strokes.length)return;confirmBox('Kâğıt temizlensin mi? Geri al ile geri getirebilirsin.','Temizle',()=>{hist.push(SK.strokes);SK.strokes=[];SK.dirty=true;pad.redraw();persistDay()})},
- skSave(){const title=SK.title.trim()||'Eskiz · '+fmtShort(TODAY());
-  const rec={id:SK.id||uid(),title,projectId:SK.projectId,date:SK.date||TODAY(),strokes:SK.strokes,grid:SK.grid,thumb:thumb(SK)};
+ skSave(){const title=SK.title.trim()||'Eskiz · '+fmtShort(SK.date||TODAY());
+  const rec={id:SK.id||uid(),title,projectId:SK.projectId,date:SK.date||TODAY(),strokes:SK.strokes,grid:SK.grid,lines:!!SK.lines,thumb:thumb(SK)};
   const i=S.sketches.findIndex(x=>x.id===rec.id);if(i>=0)S.sketches[i]=rec;else S.sketches.push(rec);
   SK={...rec,strokes:rec.strokes.slice(),dirty:false};save();render();toast('Eskiz kaydedildi')},
  skDel(){confirmBox('Bu eskiz silinsin mi?','Sil',()=>{S.sketches=S.sketches.filter(x=>x.id!==SK.id);SK.dirty=false;sub=null;commit()})},
@@ -639,6 +642,7 @@ main.addEventListener('input',e=>{const el=e.target,d=el.dataset;
 main.addEventListener('change',async e=>{const el=e.target,d=el.dataset;
  if(d.chg==='jump'){if(el.value){cur=el.value;render()}}
  else if(d.chg==='skproj'){SK.projectId=el.value;SK.dirty=true}
+ else if(d.chg==='skdate'){SK.date=el.value||TODAY();SK.dirty=true}
  else if(d.chg==='tdue'){const t=findT(sub.id,d.t);if(t){t.due=el.value;commit()}}
  else if(d.chg==='photos'){const files=[...el.files];if(!files.length)return;toast('Fotoğraflar ekleniyor…');
   for(const f of files){try{NT.photos.push(await compress(f))}catch(_){toast('Bir fotoğraf açılamadı')}}NT.dirty=true;render()}});
@@ -658,7 +662,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEW
 
 (async()=>{
  try{await DB.open();const raw=await DB.get('state');S=raw?JSON.parse(raw):seed();if(!raw)save()}catch(e){canSave=false;S=S||seed()}
- S.daynotes=S.daynotes||{};S.daysk=S.daysk||{};
+ S.daynotes=S.daynotes||{};S.daysk=S.daysk||{};if(Object.keys(S.daysk).length){migrateDaySk();save()}
  view='gun';cur=TODAY();lastT=cur;if(location.hash!=='#gun')try{history.replaceState(null,'','#gun')}catch(_){}flagSave();render();
  let framed=true;try{framed=window.self!==window.top}catch(_){}
  try{if('serviceWorker' in navigator&&window.isSecureContext&&!framed){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offReady=true;offFlag()}).catch(()=>{})}}catch(_){}
